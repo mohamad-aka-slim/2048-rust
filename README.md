@@ -1,100 +1,104 @@
 # 2048 Terminal Game
 
-A terminal implementation of the 2048 puzzle game, written in Rust with
-[ratatui](https://crates.io/crates/ratatui) 0.30.2 and crossterm.
+A fast, polished 2048 puzzle game that runs in the terminal. Built in Rust
+with [Ratatui](https://ratatui.rs/) and Crossterm, it combines the classic
+4x4 sliding-tile rules with persistent scores, undo support, pause and resume,
+and a responsive terminal interface.
 
 ## Features
 
-- Classic 4x4 2048 gameplay: slide and merge tiles, 90% / 10% spawn chance for 2 and 4.
-- Score and best-score tracking. The best score, current board, and current score persist between sessions.
-- Undo (`U`) restores the previous board and score.
-- Pause / resume, restart, win screen with continue, and game-over detection.
-- Colored tile palette based on the original 2048 design, with rounded borders.
-- Terminal is restored on normal exit and on errors (raw mode and alternate screen).
+- Classic 2048 movement and merge rules on a 4x4 board
+- 90% chance to spawn a `2` and 10% chance to spawn a `4`
+- Current score and all-time best-score tracking
+- Automatic saving and restoration of the board, current score, and best score
+- Undo for the previous move
+- Pause and resume, restart, win, continue, and game-over states
+- Ratatui rendering with a colored tile palette and Unicode border support
+- Safe terminal cleanup that restores raw mode and alternate-screen state
 
 ## Requirements
 
-- Rust stable toolchain (`cargo` and `rustc`).
-- A terminal with Unicode support for rounded borders.
+- Rust stable toolchain
+- A terminal that supports ANSI colors and Unicode
 
-## Installation and run
+## Run
 
-From the project directory:
+Clone the repository and start the game from its root directory:
 
 ```bash
+git clone https://github.com/mohamad-aka-slim/2048-rust.git
+cd 2048-rust
 cargo run --release
 ```
 
-For development:
+For a development build:
 
 ```bash
-cargo build
 cargo run
 ```
 
 ## Controls
 
 | Key | Action |
-|---|---|
-| Arrow keys or W / A / S / D | Move tiles |
-| R | Restart game |
-| U | Undo last move |
-| P | Pause / resume |
-| Q or Esc | Quit |
-| Enter | Continue after reaching 2048 |
+| --- | --- |
+| Arrow keys or `W`, `A`, `S`, `D` | Move tiles |
+| `U` | Undo the last valid move |
+| `P` | Pause or resume |
+| `R` | Restart |
+| `Q` or `Esc` | Quit |
+| `Enter` | Continue after reaching 2048 |
 
-## Save data
+## Saved data
 
-The game saves its state as JSON:
+The game stores a JSON save file under the platform's standard data directory:
 
-- Windows: `%APPDATA%\game_2048\save.json`
-- Linux / macOS: `$XDG_DATA_HOME/game_2048/save.json` or `~/.local/share/game_2048/save.json`
+| Platform | Location |
+| --- | --- |
+| Windows | `%APPDATA%\game_2048\save.json` |
+| Linux | `$XDG_DATA_HOME/game_2048/save.json`, or `~/.local/share/game_2048/save.json` |
+| macOS | `~/.local/share/game_2048/save.json` |
 
-Delete this file to start with a fresh best score.
+Remove `save.json` to clear the saved board, score, and best score.
 
-## Architecture
+## Project structure
 
 ```text
-2048-rust/
-├── Cargo.toml
-├── README.md
-├── src/
-│   ├── main.rs              Entry point; creates App with default persistence
-│   ├── lib.rs               Library root exposing the modules
-│   ├── app.rs               App state, game loop, terminal guard (RAII)
-│   ├── game/
-│   │   ├── mod.rs           Module exports
-│   │   ├── board.rs         Board (4x4 grid), tile spawning, win check
-│   │   ├── logic.rs         Slide and merge for all four directions
-│   │   ├── scoring.rs       Current and best score
-│   │   └── state.rs         Direction and GameStatus enums
-│   ├── ui/
-│   │   ├── mod.rs           UI exports
-│   │   ├── layout.rs        Header / board / footer layout and sizing
-│   │   ├── board.rs         Board and tile rendering
-│   │   ├── widgets.rs       Header and footer rendering
-│   │   └── theme.rs         Tile color palette and text styles
-│   ├── input/
-│   │   ├── mod.rs           Input exports
-│   │   └── handler.rs       Action enum and KeyEvent mapping
-│   └── storage/
-│       ├── mod.rs           Storage exports
-│       └── persistence.rs   JSON save/load of best score and game state
-└── tests/
-    ├── board_tests.rs       Board, spawn, win, and full-board tests
-    ├── game_logic.rs        Movement, merge, and score tests
-    └── app_tests.rs         Undo, restart, pause, and persistence tests
+src/
+├── main.rs                 Application entry point
+├── lib.rs                  Public module exports
+├── app.rs                  Game loop, application state, and terminal lifecycle
+├── game/
+│   ├── board.rs            4x4 board and tile spawning
+│   ├── logic.rs            Movement and merge rules
+│   ├── scoring.rs          Current and best scores
+│   └── state.rs            Game directions and statuses
+├── input/
+│   └── handler.rs          Keyboard event-to-action mapping
+├── storage/
+│   └── persistence.rs      JSON save and load handling
+└── ui/
+    ├── layout.rs           Terminal layout
+    ├── board.rs            Board rendering
+    ├── widgets.rs          Header and footer rendering
+    └── theme.rs            Tile and text styles
+
+tests/
+├── app_tests.rs            Application behavior and persistence
+├── board_tests.rs          Board spawning and state
+└── game_logic.rs           Movement and scoring behavior
 ```
 
-The game engine in `src/game` has no dependency on ratatui or crossterm.
-`src/ui` only reads the board through `Board::get`. `src/app` connects the
-engine, input mapping, UI, and storage.
+The game engine in `src/game` is independent of Ratatui and Crossterm. The UI
+renders `Board` data, while `src/app.rs` coordinates input, state, rendering,
+and persistence.
 
-## Testing and checks
+## Development
+
+Run the complete Rust validation suite:
 
 ```bash
-cargo check
 cargo fmt --check
-cargo clippy --all-targets --all-features
+cargo check
+cargo clippy --all-targets --all-features -- -D warnings
 cargo test
 ```
