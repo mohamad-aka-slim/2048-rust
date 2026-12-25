@@ -19,9 +19,9 @@ A terminal implementation of the 2048 puzzle game, written in Rust with
 
 ## Installation and run
 
+From the project directory:
+
 ```bash
-git clone <repository-url>
-cd 2048-rust
 cargo run --release
 ```
 
